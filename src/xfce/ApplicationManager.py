@@ -8,7 +8,7 @@ from pathlib import Path
 STARTUP_PATH = Path(f"{os.environ.get('HOME')}/.config/autostart")
 STARTUP_PATH.mkdir(parents=True, exist_ok=True)  # Create if not exists
 
-APPLICATIONS_PATH = os.environ.get("XDG_DATA_DIRS").split(":")
+APPLICATIONS_PATH = (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share/:/usr/share/").split(":")
 DEFAULT_APPLICATIONS_PATH = f"{os.environ.get('HOME')}/.config/mimeapps.list"
 XFCE_DEFAULT_APPLICATIONS_PATH = f"{os.environ.get('HOME')}/.config/xfce4/helpers.rc"
 
@@ -100,10 +100,12 @@ def getApplicationListFromCategory(category):
 # -- Default XFCE apps: WebBrowser,FileManager,TerminalEmulator,MailReader
 def getDefaultXFCEApp(category):
     process = subprocess.run(
-        ["xfce4-mime-helper", f"--query={category}"], shell=True, capture_output=True
+        ["xfce4-mime-helper", f"--query={category}"], capture_output=True
     )
 
     binary_file = process.stdout.decode("utf-8").rstrip()
+    if not binary_file:
+        return {"name": ""}
 
     if category == "MailReader":
         category = "email"
